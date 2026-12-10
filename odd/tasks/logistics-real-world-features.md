@@ -16,7 +16,7 @@ Branch: feat/real-world-features · Delivery: ask-on-risk · Runner: jest (backe
 - [x] T2 (S4,S5) orders core: lifecycle, DTOs, persistence, filters, stats — inline
 - [x] T3 (S6) incidents + operators + seed — inline
 - [x] T4 (S7) QR + Swagger — inline
-- [ ] T5 (S8) frontend dashboard — inline
+- [x] T5 (S8) frontend dashboard — inline
 - [ ] T6 (S8) tests, CI, docs — inline
 
 ## Log

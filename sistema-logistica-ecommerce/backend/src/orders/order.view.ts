@@ -40,6 +40,7 @@ export interface OrderView {
   overdue: boolean;
   totalMinutes: number | null;
   nextStates: EstadoPedido[];
+  canAdvance: boolean;
   openIncidents: number;
   history: { timestamp: string; status: EstadoPedido; user: string; description: string }[];
   incidents: IncidentView[];

@@ -480,6 +480,7 @@ export class OrdersService {
           !isTerminal(p.estado) && !!p.horaEstimadaEntrega && new Date(p.horaEstimadaEntrega).getTime() < now,
         totalMinutes: p.tiempoTotal ?? null,
         nextStates: allowedNext(p.estado, this.previousActiveState(p)),
+        canAdvance: HAPPY_PATH[p.estado] !== undefined,
         openIncidents: incidents.filter((i) => !i.resolved).length,
         history: (p.historial ?? []).map((h) => ({
           timestamp: new Date(h.timestamp).toISOString(),

@@ -2,7 +2,7 @@ import { WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import type { Server } from 'socket.io';
 import type { OrderStats, OrderView } from './order.view';
 
-@WebSocketGateway({ cors: { origin: true } })
+@WebSocketGateway()
 export class OrdersGateway {
   @WebSocketServer()
   server: Server;

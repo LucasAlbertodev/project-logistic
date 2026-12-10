@@ -3,69 +3,81 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>E-commerce Logistics Control</title>
-  <link rel="stylesheet" href="/src/style.css">
+  <title>Centro de Distribución · Logística</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
-  <div id="app">
-    <h1>Logística de Pedidos (REST + WebSockets)</h1>
-    
-    <!-- Zona de Alertas Globales -->
-    <div id="alert-banner" class="hidden"></div>
+  <header class="topbar">
+    <div>
+      <h1>Centro de Distribución</h1>
+      <p class="muted">Monitor de pedidos en tiempo real</p>
+    </div>
+    <span id="conn" class="pill pill-off">Conectando…</span>
+  </header>
 
-    <div class="grid">
-      <!-- PANEL 1: SIMULACIÓN DE CREACIÓN DE PEDIDOS (E-COMMERCE) -->
-      <section class="card">
-        <h2>🛒 1. Simular Entrada de Pedido</h2>
-        <form id="order-form">
-          <div class="form-group">
-            <label for="customer">Cliente:</label>
-            <input type="text" id="customer" required placeholder="Ej: Lucas Dev" />
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <main>
+    <section id="kpis" class="kpis" aria-label="Indicadores"></section>
+
+    <div class="layout">
+      <aside class="card">
+        <h2>Nuevo pedido</h2>
+        <form id="order-form" autocomplete="off">
+          <label>Cliente
+            <input id="customer" required maxlength="120" placeholder="Nombre y apellido" />
+          </label>
+          <label>Dirección de entrega
+            <input id="destination" required placeholder="Calle, número, ciudad" />
+          </label>
+          <div class="row">
+            <label>Producto
+              <input id="product" required maxlength="120" placeholder="Ej: Teclado mecánico" />
+            </label>
+            <label class="narrow">Cant.
+              <input id="quantity" type="number" min="1" value="1" required />
+            </label>
           </div>
-          <div class="form-group">
-            <label for="itemsCount">Cantidad de productos:</label>
-            <input type="number" id="itemsCount" min="1" value="1" required />
-          </div>
-          <button type="submit" class="btn-success">Enviar a Preparación</button>
+          <label>Prioridad
+            <select id="priority">
+              <option value="NORMAL">Normal (72 h)</option>
+              <option value="EXPRESS">Express (24 h)</option>
+              <option value="URGENTE">Urgente (12 h)</option>
+              <option value="SAME_DAY">Mismo día (6 h)</option>
+            </select>
+          </label>
+          <label class="check"><input id="fragile" type="checkbox" /> Frágil</label>
+          <button type="submit" class="btn btn-primary">Crear pedido</button>
         </form>
-      </section>
+      </aside>
 
-      <!-- PANEL 2: SIMULACIÓN DE LECTOR OPTICO / CELULAR OPERARIO -->
       <section class="card">
-        <h2>📱 2. Simular Escaneo QR (Celular)</h2>
-        <div class="form-group">
-          <label for="scan-id">ID del Pedido (Código QR):</label>
-          <input type="text" id="scan-id" placeholder="Ej: QR-1234" />
+        <div class="filters">
+          <input id="f-search" type="search" placeholder="Buscar por QR, cliente o dirección…" />
+          <select id="f-status" aria-label="Estado"><option value="">Todos los estados</option></select>
+          <select id="f-priority" aria-label="Prioridad"><option value="">Toda prioridad</option></select>
+          <label class="check"><input id="f-active" type="checkbox" checked /> Solo activos</label>
         </div>
-        <div class="btn-group">
-          <button id="btn-carga" class="btn-action">🚚 Carga (Listo para despacho)</button>
-          <button id="btn-descarga" class="btn-action">✅ Descarga (Entregado)</button>
-          <button id="btn-incidencia" class="btn-danger">⚠️ Reportar Incidencia</button>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pedido</th><th>Cliente</th><th>Prioridad</th><th>Estado</th>
+                <th>Entrega est.</th><th>Asignado</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="queue-body">
+              <tr><td colspan="7" class="empty">Cargando…</td></tr>
+            </tbody>
+          </table>
         </div>
+        <p id="count" class="muted small"></p>
       </section>
     </div>
+  </main>
 
-    <!-- PANEL 3: MONITOR EN TIEMPO REAL (COLA DE ESPERA / DEPÓSITO) -->
-    <section class="card target-full">
-      <h2>🖥️ Monitor del Centro de Distribución (Tiempo Real)</h2>
-      <table class="queue-table">
-        <thead>
-          <tr>
-            <th>ID Pedido (QR)</th>
-            <th>Cliente</th>
-            <th>Productos</th>
-            <th>Estado Actual</th>
-            <th>Última Actualización</th>
-          </tr>
-        </thead>
-        <tbody id="queue-body">
-          <tr>
-            <td colspan="5" class="text-center">Conectando al servidor...</td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
-  </div>
+  <dialog id="detail"></dialog>
 
   <script type="module" src="/src/main.ts"></script>
 </body>
