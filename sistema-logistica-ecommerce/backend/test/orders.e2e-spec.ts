@@ -10,6 +10,16 @@ import { DataSource } from 'typeorm';
  */
 const TEST_DB = process.env.DB_NAME_TEST ?? 'logistica_test';
 
+/** The suite truncates tables, so it must never point at the development database. */
+function assertNotDevelopmentDatabase() {
+  const development = process.env.DB_NAME ?? 'logistica';
+  if (TEST_DB === development) {
+    throw new Error(
+      `Refusing to run e2e tests: DB_NAME_TEST ("${TEST_DB}") is the same as the development database.`,
+    );
+  }
+}
+
 async function ensureDatabase() {
   const admin = new Client({
     host: process.env.DB_HOST ?? 'localhost',
@@ -39,6 +49,7 @@ describe('Orders API (e2e)', () => {
   const advance = (ref: string) => http.patch(`/orders/${ref}/advance`).send({});
 
   beforeAll(async () => {
+    assertNotDevelopmentDatabase();
     process.env.DB_NAME = TEST_DB;
     process.env.SEED_DEMO = 'false';
     process.env.DB_SYNCHRONIZE = 'true';
@@ -151,6 +162,8 @@ describe('Orders API (e2e)', () => {
 
   it('filters, searches and reports stats', async () => {
     const urgent = await create({ customer: 'Zoe Zapata', priority: 'URGENTE' });
+    const done = await create({ customer: 'Dana Delivered' });
+    for (let i = 0; i < 7; i++) await advance(done.orderNumber).expect(200);
 
     const bySearch = (await http.get('/orders').query({ search: 'zapata' }).expect(200)).body;
     expect(bySearch.data.map((x: any) => x.orderNumber)).toEqual([urgent.orderNumber]);
@@ -159,7 +172,7 @@ describe('Orders API (e2e)', () => {
     expect(byPriority.data.every((x: any) => x.priority === 'URGENTE')).toBe(true);
 
     const delivered = (await http.get('/orders').query({ status: 'ENTREGADO' }).expect(200)).body;
-    expect(delivered.total).toBeGreaterThanOrEqual(1);
+    expect(delivered.data.map((x: any) => x.orderNumber)).toContain(done.orderNumber);
 
     const stats = (await http.get('/orders/stats').expect(200)).body;
     expect(stats.deliveredToday).toBeGreaterThanOrEqual(1);
