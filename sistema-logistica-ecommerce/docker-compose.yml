@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: logistica-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-logistica}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-logistica}
+      POSTGRES_DB: ${DB_NAME:-logistica}
+    ports:
+      - '${DB_PORT:-5432}:5432'
+    volumes:
+      - logistica-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${DB_USER:-logistica} -d ${DB_NAME:-logistica}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  logistica-data:

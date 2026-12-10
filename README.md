@@ -1,63 +1,104 @@
 # Project Logistic
 
-Real-time order queue for an e-commerce warehouse. A NestJS backend keeps the queue and pushes updates over Socket.IO; a Vite + TypeScript dashboard shows it live and simulates QR scans (load, unload, incident).
+Order-fulfilment dashboard for an e-commerce warehouse. Orders move through a validated lifecycle (payment → picking → packing → quality control → dispatch → delivery), every change is stored with its history, and all connected screens update in real time.
+
+![CI](https://github.com/LucasAlbertodev/project-logistic/actions/workflows/ci.yml/badge.svg)
+
+## Features
+
+- **Order lifecycle** with 15 states from the `EstadoPedido` domain model. Invalid jumps are rejected with `409`; every transition is recorded in the order history with user and duration.
+- **Priorities and delivery estimate**: Normal (72 h), Express (24 h), Urgent (12 h), Same day (6 h). Late orders are flagged.
+- **Incidents**: 10 types, 4 priorities. High and critical incidents put the order on hold (`RETENIDO`); it can only resume to the state it was held from.
+- **Operators**: pickers, packers, controllers and couriers. Assigning marks them busy; they are freed when the order finishes.
+- **Live dashboard**: KPIs, search and filters, order detail with timeline, QR label, assignment and incident handling. Updates arrive over Socket.IO.
+- **QR labels** (PNG) that encode the order number.
+- **Swagger docs** at `/api`.
+- **PostgreSQL + TypeORM**, demo data seeded on first start.
+
+## Stack
+
+| Layer    | Tech                                                        |
+|----------|-------------------------------------------------------------|
+| Backend  | NestJS 11, TypeORM, PostgreSQL 16, Socket.IO, class-validator, Swagger |
+| Frontend | Vite, TypeScript (no framework), socket.io-client           |
+| Tooling  | Docker Compose, Jest + Supertest, GitHub Actions            |
 
 ```
 sistema-logistica-ecommerce/
-├── backend/    NestJS 11 + Socket.IO
-└── frontend/   Vite + TypeScript + socket.io-client
+├── docker-compose.yml   PostgreSQL
+├── backend/             NestJS API + WebSocket gateway
+└── frontend/            Dashboard
 ```
 
 ## Run locally
 
-Requires Node.js 20+.
+Requires Node.js 20+ and Docker.
 
 ```bash
-# Terminal 1: backend on http://localhost:3000
-cd sistema-logistica-ecommerce/backend
+cd sistema-logistica-ecommerce
+
+# 1. Database (PostgreSQL on :5432)
+docker compose up -d
+
+# 2. Backend on http://localhost:3000 (Swagger: /api)
+cd backend
 npm install
 npm run start:dev
 
-# Terminal 2: frontend on http://localhost:5173
-cd sistema-logistica-ecommerce/frontend
+# 3. Frontend on http://localhost:5173 (new terminal)
+cd ../frontend
 npm install
 npm run dev
 ```
 
-The frontend expects the backend at `http://localhost:3000` (hardcoded in `frontend/src/main.ts`).
+Defaults work without any `.env`. To change them, copy `backend/.env.example` to `backend/.env` (database credentials, `PORT`, `SEED_DEMO`) and `frontend/.env.example` to `frontend/.env` (`VITE_API_URL`).
+
+Reset the database (and the demo data) with `docker compose down -v`.
 
 ## API
 
-Base URL: `http://localhost:3000/orders`
+Full, interactive documentation: **`http://localhost:3000/api`**. Summary:
 
-| Method | Path        | Body                                           | Description                         |
-|--------|-------------|------------------------------------------------|-------------------------------------|
-| GET    | `/queue`    |                                                | Current queue, newest update first  |
-| POST   | `/`         | `{ "customer": string, "itemsCount": number }` | Create an order (`PREPARANDO`)      |
-| PATCH  | `/scan/:id` | `{ "action": "CARGA" \| "DESCARGA" \| "INCIDENCIA" }` | Update an order from a QR scan |
+| Method | Path                         | Description                                          |
+|--------|------------------------------|------------------------------------------------------|
+| GET    | `/orders`                    | List with `status`, `priority`, `search`, `active`, `page`, `limit` |
+| GET    | `/orders/stats`              | KPIs (active, delivered today, late, incidents, averages) |
+| GET    | `/orders/:ref`               | Detail with history and incidents (`ref` = id or `QR-XXXXX`) |
+| GET    | `/orders/:ref/qr`            | QR label (PNG)                                       |
+| POST   | `/orders`                    | Create an order                                      |
+| PATCH  | `/orders/:ref/advance`       | Next step of the normal flow                         |
+| PATCH  | `/orders/:ref/status`        | Move to a specific state (validated)                 |
+| PATCH  | `/orders/:ref/assign`        | Assign a picker/packer or courier                    |
+| POST   | `/orders/:ref/incidents`     | Report an incident                                   |
+| GET    | `/incidents`                 | Latest incidents (`?resolved=true\|false`)           |
+| PATCH  | `/incidents/:id/resolve`     | Resolve an incident                                  |
+| GET/POST | `/operators`               | List / register operators                            |
+| PATCH  | `/operators/:id/status`      | Change availability                                  |
 
-Order IDs look like `QR-97D2`. Unknown IDs return `404` with a `message`.
+### Socket.IO events (server → client)
 
-| Scan action  | Resulting status      |
-|--------------|-----------------------|
-| `CARGA`      | `LISTO_PARA_DESPACHO` |
-| `DESCARGA`   | `ENTREGADO`           |
-| `INCIDENCIA` | `INCIDENCIA`          |
+| Event           | Payload                              | When                                   |
+|-----------------|--------------------------------------|----------------------------------------|
+| `queue_updated` | active orders (clients refetch with their own filters) | any order change |
+| `stats_updated` | KPI object                           | any order change                       |
+| `order_alert`   | `{ message, order }`                 | an incident is reported                |
 
-## Socket.IO events (server to client)
+## Tests
 
-| Event           | Payload                              | Emitted when                        |
-|-----------------|--------------------------------------|-------------------------------------|
-| `queue_updated` | `IOrder[]`                           | An order is created or scanned      |
-| `order_alert`   | `{ message: string, order: IOrder }` | A scan reports an `INCIDENCIA`      |
+```bash
+cd sistema-logistica-ecommerce/backend
+npm test            # unit tests
+npm run test:e2e    # API tests against PostgreSQL (needs `docker compose up -d`)
+```
 
-`IOrder`: `{ id, customer, itemsCount, status, updatedAt }`
+The e2e suite uses its own database (`logistica_test`), so development data is never touched. CI runs build, unit and e2e tests for the backend and a build for the frontend on every push and pull request.
 
-## Status
+## Known limits
 
-- Orders are stored **in memory**: they are lost when the backend restarts.
-- The `logistica`, `operarios`, `incidencias`, `rutas` and `zonas` modules are scaffolding and not wired to the dashboard yet.
-- No automated tests for the `orders` module yet.
+- `DB_SYNCHRONIZE=true` creates tables from the entities. Fine for development; production needs migrations.
+- No authentication yet: anyone who can reach the API can create orders and change states.
+- The `logistica`, `incidencias`, `rutas` and `zonas` modules are scaffolding; routes and zones are not implemented.
+- The dashboard is not covered by automated tests.
 
 ## License
 
