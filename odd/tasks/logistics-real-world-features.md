@@ -17,8 +17,10 @@ Branch: feat/real-world-features · Delivery: ask-on-risk · Runner: jest (backe
 - [x] T3 (S6) incidents + operators + seed — inline
 - [x] T4 (S7) QR + Swagger — inline
 - [x] T5 (S8) frontend dashboard — inline
-- [ ] T6 (S8) tests, CI, docs — inline
+- [x] T6 (S8) tests, CI, docs — inline
 
 ## Log
 - L1 (2026-12-10): "find more features, and add it to seem like a real proyect in life"
 - L2 (2026-12-10): "do it with Postgres + TypeORM via docker-compose"
+- L3 (2026-12-10): Verified: tsc (backend, frontend) OK; jest 13/13; e2e 9/9 on Postgres (logistica_test); dashboard checked in headless Brave via DevTools protocol (live connection, KPIs, advance, create, detail modal, XSS escaped).
+- L4 (2026-12-10): Found and fixed during verification: timestamp time-zone mismatch (DB session zone), Socket.IO CORS lost when two gateways share one server (CorsIoAdapter), entities barrel file named " index.ts".
