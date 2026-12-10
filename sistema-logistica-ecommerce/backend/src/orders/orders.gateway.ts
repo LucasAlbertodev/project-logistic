@@ -1,17 +1,21 @@
 import { WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import type { Server } from 'socket.io';
-import type { IOrder } from './order.interface';
+import type { OrderStats, OrderView } from './order.view';
 
 @WebSocketGateway({ cors: { origin: true } })
 export class OrdersGateway {
   @WebSocketServer()
   server: Server;
 
-  emitQueue(queue: IOrder[]) {
+  emitQueue(queue: OrderView[]) {
     this.server.emit('queue_updated', queue);
   }
 
-  emitAlert(message: string, order: IOrder) {
+  emitStats(stats: OrderStats) {
+    this.server.emit('stats_updated', stats);
+  }
+
+  emitAlert(message: string, order: OrderView) {
     this.server.emit('order_alert', { message, order });
   }
 }
