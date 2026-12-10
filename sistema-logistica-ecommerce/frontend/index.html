@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-commerce Logistics Control</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <div id="app">
+    <h1>Logística de Pedidos (REST + WebSockets)</h1>
+    
+    <!-- Zona de Alertas Globales -->
+    <div id="alert-banner" class="hidden"></div>
+
+    <div class="grid">
+      <!-- PANEL 1: SIMULACIÓN DE CREACIÓN DE PEDIDOS (E-COMMERCE) -->
+      <section class="card">
+        <h2>🛒 1. Simular Entrada de Pedido</h2>
+        <form id="order-form">
+          <div class="form-group">
+            <label for="customer">Cliente:</label>
+            <input type="text" id="customer" required placeholder="Ej: Lucas Dev" />
+          </div>
+          <div class="form-group">
+            <label for="itemsCount">Cantidad de productos:</label>
+            <input type="number" id="itemsCount" min="1" value="1" required />
+          </div>
+          <button type="submit" class="btn-success">Enviar a Preparación</button>
+        </form>
+      </section>
+
+      <!-- PANEL 2: SIMULACIÓN DE LECTOR OPTICO / CELULAR OPERARIO -->
+      <section class="card">
+        <h2>📱 2. Simular Escaneo QR (Celular)</h2>
+        <div class="form-group">
+          <label for="scan-id">ID del Pedido (Código QR):</label>
+          <input type="text" id="scan-id" placeholder="Ej: QR-1234" />
+        </div>
+        <div class="btn-group">
+          <button id="btn-carga" class="btn-action">🚚 Carga (Listo para despacho)</button>
+          <button id="btn-descarga" class="btn-action">✅ Descarga (Entregado)</button>
+          <button id="btn-incidencia" class="btn-danger">⚠️ Reportar Incidencia</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- PANEL 3: MONITOR EN TIEMPO REAL (COLA DE ESPERA / DEPÓSITO) -->
+    <section class="card target-full">
+      <h2>🖥️ Monitor del Centro de Distribución (Tiempo Real)</h2>
+      <table class="queue-table">
+        <thead>
+          <tr>
+            <th>ID Pedido (QR)</th>
+            <th>Cliente</th>
+            <th>Productos</th>
+            <th>Estado Actual</th>
+            <th>Última Actualización</th>
+          </tr>
+        </thead>
+        <tbody id="queue-body">
+          <tr>
+            <td colspan="5" class="text-center">Conectando al servidor...</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

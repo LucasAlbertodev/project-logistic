@@ -1,0 +1,45 @@
+:root {
+  font-family: system-ui, -apple-system, sans-serif;
+  background-color: #f8fafc;
+  color: #1e293b;
+}
+
+body { margin: 2rem; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+.card { background: white; border: 1px solid #e2e8f0; padding: 1.5rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.target-full { grid-column: span 2; }
+
+.form-group { margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+input { padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 1rem; }
+.font-mono { font-family: monospace; }
+
+button { padding: 0.6rem 1rem; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 0.95rem; }
+.btn-success { background-color: #22c55e; color: white; width: 100%; }
+.btn-action { background-color: #3b82f6; color: white; }
+.btn-danger { background-color: #ef4444; color: white; }
+.btn-group { display: flex; gap: 0.5rem; margin-top: 1rem; }
+
+#alert-banner { background-color: #fef2f2; border-left: 4px solid #ef4444; color: #991b1b; padding: 1rem; margin-bottom: 1rem; border-radius: 4px; font-weight: bold; }
+.hidden { display: none !important; }
+
+.queue-table { width: 100%; border-collapse: collapse; margin-top: 1rem; text-align: left; }
+.queue-table th, .queue-table td { padding: 0.75rem; border-bottom: 1px solid #e2e8f0; }
+.queue-table th { background-color: #f1f5f9; }
+
+/* Feedback de los Estados de la Fila en Tiempo Real */
+.status-preparando { background-color: #fffbeb; } /* Amarillo tenue */
+.status-preparando .badge { background: #d97706; color: white; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.8rem; }
+
+.status-listo_para_despacho { background-color: #f0fdf4; } /* Verde tenue */
+.status-listo_para_despacho .badge { background: #16a34a; color: white; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.8rem; }
+
+.status-incidencia { background-color: #fef2f2; animation: pulse 2s infinite; } /* Rojo intermitente */
+.status-incidencia .badge { background: #dc2626; color: white; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.8rem; }
+
+.text-center { text-align: center; color: #64748b; }
+
+@keyframes pulse {
+  0% { background-color: #fef2f2; }
+  50% { background-color: #fee2e2; }
+  100% { background-color: #fef2f2; }
+}
